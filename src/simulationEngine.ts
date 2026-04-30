@@ -5,11 +5,11 @@ export function runSimulation(params: ProductionParams): SimulationResult {
   const pavilions: PavilionResult[] = [];
   const totalWeeks = params.planningYears * 52;
   
-  const growthWeeks = 17; // 4 months in rearing shed
-  const productionWeeks = 83; // 100 weeks total - 17 weeks rearing = 83 weeks in pavilion
-  const totalCycleWeeks = 100; 
-  const gapWeeks = 2; // 15 days
-  const staggerWeeks = Math.round(params.staggerMonths * 4.345); // Convert months to weeks and round to integer
+  const growthWeeks = 17; // 17 semanas de cria/recria (aprox 4 meses)
+  const totalCycleWeeks = Math.round(params.cycleMonths * 4.345); 
+  const productionWeeks = totalCycleWeeks - growthWeeks;
+  const gapWeeks = 2; // 15 dias de vazio sanitário
+  const staggerWeeks = Math.round(params.staggerMonths * 4.345); // Converter meses para semanas
 
   const rearingWeekly: any[] = [];
   
@@ -110,7 +110,7 @@ export function runSimulation(params: ProductionParams): SimulationResult {
 
       const dailyRateCria = 1 - Math.pow(1 - params.mortalityRates.cria / 100, 1 / (criaWeeks * 7));
       const dailyRateRecria = 1 - Math.pow(1 - params.mortalityRates.recria / 100, 1 / (recriaWeeks * 7));
-      const dailyRateProd = 1 - Math.pow(1 - params.mortalityRates.producao / 100, 1 / (prodWeeks * 7));
+      const dailyRateProd = 1 - Math.pow(1 - params.mortalityRates.producao / 100, 1 / (productionWeeks * 7));
 
       // Mortality rate based on phase
       let dailyRate = dailyRateProd;

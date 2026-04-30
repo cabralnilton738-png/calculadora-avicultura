@@ -188,7 +188,7 @@ export default function GestaoEfetivo({ results, params }: GestaoEfetivoProps) {
           </div>
           <div className="flex items-center gap-2 text-xs font-bold text-slate-500">
             <Clock size={14} />
-            <span>Permanência: 1 a 14 semanas</span>
+            <span>Permanência: 1 a 17 semanas</span>
           </div>
         </div>
 
@@ -242,7 +242,7 @@ export default function GestaoEfetivo({ results, params }: GestaoEfetivoProps) {
             </div>
             <Home className="mx-auto mb-4 text-emerald-600" size={48} />
             <p className="text-sm font-bold text-emerald-800">Galpão Único</p>
-            <p className="text-[10px] text-emerald-600 font-medium mt-1">1-14 Semanas</p>
+            <p className="text-[10px] text-emerald-600 font-medium mt-1">1-17 Semanas</p>
             <div className="mt-4 pt-4 border-t border-emerald-100">
               <p className="text-xs font-black text-emerald-700">Lote Atual: {activeBatch || 'Vazio'}</p>
             </div>
@@ -276,7 +276,7 @@ export default function GestaoEfetivo({ results, params }: GestaoEfetivoProps) {
                       <div className="mt-1 h-1 w-full bg-slate-100 rounded-full overflow-hidden">
                         <div 
                           className="h-full bg-blue-500" 
-                          style={{ width: `${(pavCurrent.week % 90) / 0.9}%` }}
+                          style={{ width: `${(pavCurrent.cycleWeek / Math.round(params.cycleMonths * 4.345)) * 100}%` }}
                         />
                       </div>
                     )}
@@ -303,11 +303,11 @@ export default function GestaoEfetivo({ results, params }: GestaoEfetivoProps) {
             </li>
             <li className="flex items-start gap-2">
               <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1" />
-              <span>Intervalo de 6 meses entre o povoamento de cada pavilhão.</span>
+              <span>Intervalo de {params.staggerMonths} meses entre o povoamento de cada pavilhão.</span>
             </li>
             <li className="flex items-start gap-2">
               <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1" />
-              <span>Reforma total do lote ao atingir 90 semanas de idade.</span>
+              <span>Reforma total do lote ao atingir {Math.round(params.cycleMonths * 4.345)} semanas de idade.</span>
             </li>
           </ul>
         </div>

@@ -124,7 +124,7 @@ export default function App() {
   const [params, setParams] = useState<ProductionParams>({
     initialBirds: [1080, 1080, 1080],
     pavilions: 3,
-    cycleMonths: 24, // 2 anos
+    cycleMonths: 23, // ≈ 100 semanas
     sanitaryGapDays: 15,
     planningYears: 5,
     mortalityRates: {
@@ -199,9 +199,10 @@ export default function App() {
       return activePavilionData.weekly.filter((w: any) => w.cycle === 1 && w.phase !== 'Vazio');
     }
     
-    const maxCycleWeeks = 100;
+    const totalCycleWeeks = Math.round(params.cycleMonths * 4.345);
+    const staggerWeeks = Math.round(params.staggerMonths * 4.345);
     const alignedWeekly: any[] = [];
-    for (let w = 1; w <= maxCycleWeeks; w++) {
+    for (let w = 1; w <= totalCycleWeeks; w++) {
       const entry = {
         week: w,
         eggProduction: 0,
@@ -214,7 +215,7 @@ export default function App() {
         phase: 'Produção'
       };
       results.pavilions.forEach((p: any, pIdx: number) => {
-        const startOffset = results.params?.hasRearingHouse ? pIdx * 26 : 0;
+        const startOffset = results.params?.hasRearingHouse ? pIdx * staggerWeeks : 0;
         const weekData = p.weekly.find((wd: any) => wd.week === w + startOffset && wd.cycle === 1);
         if (weekData) {
           entry.eggProduction += weekData.eggProduction;
@@ -264,7 +265,7 @@ export default function App() {
     { parametro: 'Taxa média de mortalidade (Ciclo)', valor: totalCycleMortality.toFixed(2), unidade: '%' },
     { parametro: 'Viabilidade Total (Ciclo)', valor: (100 - totalCycleMortality).toFixed(2), unidade: '%' },
     { parametro: 'Número efetivo de aves após mortalidade', valor: effectiveBirds.toLocaleString(), unidade: 'Aves' },
-    { parametro: 'Ciclo de produção', valor: productionCycleWeeks.toString(), unidade: 'semanas (≈ 22 meses)' },
+    { parametro: 'Ciclo de produção', valor: Math.round(params.cycleMonths * 4.345).toString(), unidade: 'semanas' },
     { parametro: 'Produção média de ovos por ciclo', valor: Math.round(totalEggsCycle).toLocaleString(), unidade: 'Unidades' },
     { parametro: 'Percentual de ovos comercializáveis', valor: params.marketablePercent.toString(), unidade: '%' },
     { parametro: 'Total de ovos comercializáveis', valor: totalMarketableEggs.toLocaleString(), unidade: 'Unidades' },
@@ -334,6 +335,20 @@ export default function App() {
                   max="100"
                   value={params.marketablePercent}
                   onChange={(e) => setParams({...params, marketablePercent: Number(e.target.value)})}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-lg font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-slate-700 mb-2">Duração do Ciclo (Semanas)</label>
+                <input 
+                  type="number" 
+                  min="40"
+                  max="150"
+                  value={Math.round(params.cycleMonths * 4.345)}
+                  onChange={(e) => {
+                    const weeks = Number(e.target.value);
+                    setParams({...params, cycleMonths: weeks / 4.345});
+                  }}
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-lg font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
                 />
               </div>
@@ -502,9 +517,10 @@ export default function App() {
     
     // 1. Resumo Geral Sheet
     // Calculate consolidated cycle metrics specifically for export to ensure they match "Consolidado" view regardless of UI state
-    const maxCycleWeeks = 100;
+    const totalCycleWeeks = Math.round(params.cycleMonths * 4.345);
+    const staggerWeeks = Math.round(params.staggerMonths * 4.345);
     const alignedWeekly: any[] = [];
-    for (let w = 1; w <= maxCycleWeeks; w++) {
+    for (let w = 1; w <= totalCycleWeeks; w++) {
       const entry = {
         eggProduction: 0,
         feedConsumption: 0,
@@ -514,7 +530,7 @@ export default function App() {
         phase: 'Produção'
       };
       results.pavilions.forEach((p: any, pIdx: number) => {
-        const startOffset = params.hasRearingHouse ? pIdx * 26 : 0;
+        const startOffset = params.hasRearingHouse ? pIdx * staggerWeeks : 0;
         const weekData = p.weekly.find((wd: any) => wd.week === w + startOffset && wd.cycle === 1);
         if (weekData) {
           entry.eggProduction += weekData.eggProduction;
@@ -551,7 +567,7 @@ export default function App() {
       { parametro: 'Taxa média de mortalidade (Ciclo)', valor: totalCycleMortality.toFixed(2), unidade: '%' },
       { parametro: 'Viabilidade Total (Ciclo)', valor: (100 - totalCycleMortality).toFixed(2), unidade: '%' },
       { parametro: 'Número efetivo de aves após mortalidade', valor: Math.round(totalInitialBirds * (1 - totalCycleMortality / 100)).toLocaleString(), unidade: 'Aves' },
-      { parametro: 'Ciclo de produção', valor: '100', unidade: 'semanas (≈ 22 meses)' },
+      { parametro: 'Ciclo de produção', valor: totalCycleWeeks.toString(), unidade: 'semanas' },
       { parametro: 'Produção média de ovos por ciclo', valor: Math.round(totalEggsCycle).toLocaleString(), unidade: 'Unidades' },
       { parametro: 'Percentual de ovos comercializáveis', valor: params.marketablePercent.toString(), unidade: '%' },
       { parametro: 'Total de ovos comercializáveis', valor: totalMarketableEggsCycle.toLocaleString(), unidade: 'Unidades' },
@@ -622,7 +638,7 @@ export default function App() {
       ["Periodo de recria na Propriedade/ Semanas", params.hasRearingHouse ? 0 : (18 - params.initialAgeWeeks[0])],
       ["", ""],
       ["PRODUCAO", "", "", ""],
-      ["Duração do ciclo produtivo", 100, "Semanas"],
+      ["Duração do ciclo produtivo", totalCycleWeeks, "Semanas"],
       ["Produção total de ovos (" + params.planningYears + " anos)", Math.round(totalEggs).toLocaleString(), "Unidades"],
       ["Percentual de ovos comercializáveis", params.marketablePercent, "%"],
       ["Total de ovos comercializáveis (" + params.planningYears + " anos)", Math.round(commercialEggs).toLocaleString(), "Unidades"],
@@ -640,11 +656,19 @@ export default function App() {
       ["facilitando o planeamento técnico, económico e operacional do sistema de"],
       ["produção."],
       [""],
-      ["Não se realiza a fase de cria e recria na exploração, sendo que as frangas são"],
-      ["adquiridas já com aproximadamente 13 semanas de idade e introduzidas"],
-      ["diretamente no sistema produtivo. Essa estratégia permite reduzir os custos"],
-      ["operacionais, otimizar o uso das instalações e focar exclusivamente na fase de"],
-      ["produção."],
+      [params.hasRearingHouse ? 
+        "A fase de cria e recria é realizada em galpão separado (Rearing House), sendo que as frangas" : 
+        (!params.hasRearingHouse && params.initialAgeWeeks[0] > 1 ? 
+          "As frangas são adquiridas já com aproximadamente " + params.initialAgeWeeks[0] + " semanas de idade e" :
+          "A fase de cria e recria é realizada integralmente nos próprios pavilhões de produção,")
+      ],
+      [params.hasRearingHouse ? 
+        "são transferidas para os pavilhões de produção após a 17ª semana." : 
+        (!params.hasRearingHouse && params.initialAgeWeeks[0] > 1 ? 
+          "introduzidas diretamente no sistema produtivo." :
+          "garantindo o controle total do ciclo de vida das aves.")
+      ],
+      ["Essa estratégia permite otimizar o uso das instalações e focar na eficiência da fase de produção."],
       [""],
       ["O intervalo entre lotes é de " + params.staggerMonths + " meses, possibilitando uma gestão adequada da"],
       ["reposição de aves, limpeza das instalações e preparação para o novo ciclo de"],
@@ -705,7 +729,7 @@ export default function App() {
       const totalWater = results.pavilions.reduce((sum, p) => sum + p.weekly[i].waterConsumption, 0);
       const totalEggs = results.pavilions.reduce((sum, p) => sum + p.weekly[i].eggProduction, 0);
       return {
-        "Semana": w.cycleWeek,
+        "Semana de Projeto": w.week,
         "Data": w.date.toLocaleDateString(),
         "Total Ovos": Math.round(totalEggs),
         "Total Ração (kg)": Math.round(totalFeed),
@@ -1159,6 +1183,10 @@ export default function App() {
                 {params.hasRearingHouse ? 'Galpão Separado' : 'No Pavilhão'}
               </button>
             </div>
+            <div className="flex flex-col">
+              <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Ciclo</span>
+              <span className="text-lg font-bold text-slate-900">{Math.round(params.cycleMonths * 4.345)} Sem</span>
+            </div>
             <div className="h-8 w-px bg-slate-200" />
             <div className="flex flex-col">
               <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Horizonte</span>
@@ -1331,7 +1359,9 @@ function Dashboard({ results, params, selectedPavilion, cycleParams }: { results
 
   const alerts = results.pavilions.map((p: any) => {
     if (!p.weekly || p.weekly.length === 0) return null;
-    const startOffset = (p.id - 1) * 26; // 6 months stagger
+    const staggerWeeks = Math.round(params.staggerMonths * 4.345);
+    const totalCycleWeeks = Math.round(params.cycleMonths * 4.345);
+    const startOffset = (p.id - 1) * staggerWeeks;
     const today = new Date();
     const currentWeekData = p.weekly.find((w: any) => w.date.getTime() >= today.getTime()) || p.weekly[0];
     
@@ -1347,9 +1377,10 @@ function Dashboard({ results, params, selectedPavilion, cycleParams }: { results
       };
     }
 
-    const cycleLength = 102; // 100 weeks + 2 weeks gap
+    const gapWeeks = 2;
+    const cycleLength = totalCycleWeeks + gapWeeks; 
     const weekInCycle = ((relWeek - 1) % cycleLength) + 1;
-    const weeksToExit = Math.max(0, 100 - weekInCycle);
+    const weeksToExit = Math.max(0, totalCycleWeeks - weekInCycle);
     const exitDate = addWeeks(currentWeekData.date, weeksToExit);
 
     return {
