@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Corpo da galinha -->
+  <ellipse cx="50" cy="60" rx="28" ry="22" fill="#f59e0b"/>
+  <!-- Cabeça -->
+  <circle cx="72" cy="38" r="14" fill="#f59e0b"/>
+  <!-- Crista -->
+  <ellipse cx="75" cy="24" rx="5" ry="8" fill="#ef4444"/>
+  <ellipse cx="80" cy="22" rx="4" ry="6" fill="#ef4444"/>
+  <!-- Bico -->
+  <polygon points="86,38 94,36 86,42" fill="#fbbf24"/>
+  <!-- Olho -->
+  <circle cx="78" cy="35" r="3" fill="#1e293b"/>
+  <circle cx="79" cy="34" r="1" fill="white"/>
+  <!-- Asa -->
+  <ellipse cx="45" cy="58" rx="15" ry="10" fill="#d97706" transform="rotate(-15 45 58)"/>
+  <!-- Pernas -->
+  <rect x="42" y="80" width="5" height="12" fill="#fbbf24" rx="2"/>
+  <rect x="53" y="80" width="5" height="12" fill="#fbbf24" rx="2"/>
+  <!-- Pés -->
+  <line x1="42" y1="92" x2="36" y2="96" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+  <line x1="44" y1="92" x2="44" y2="97" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+  <line x1="46" y1="92" x2="50" y2="96" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+  <line x1="53" y1="92" x2="47" y2="96" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+  <line x1="55" y1="92" x2="55" y2="97" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+  <line x1="57" y1="92" x2="62" y2="96" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+  <!-- Barbela -->
+  <ellipse cx="86" cy="44" rx="4" ry="6" fill="#ef4444"/>
+  <!-- Ovo pequeno -->
+  <ellipse cx="22" cy="70" rx="8" ry="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+</svg>
