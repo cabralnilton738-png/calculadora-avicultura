@@ -1,0 +1,40 @@
+# Dependências
+node_modules/
+
+# Build / Distribuição
+build/
+dist/
+coverage/
+
+# Arquivos de ambiente (segredos)
+.env
+.env.*
+!.env.example
+
+# Banco de dados SQLite local
+*.sqlite
+*.db
+*.db-shm
+*.db-wal
+
+# Logs
+*.log
+logs/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores e IDEs
+.vscode/
+.idea/
+*.suo
+*.user
+*.sln.docstates
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Vite cache
+.vite/
